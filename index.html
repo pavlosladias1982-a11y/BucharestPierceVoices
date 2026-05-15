@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIERCE VOICES | Εκδρομή στη Ρουμανία</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: #111; font-family: Arial, Helvetica, sans-serif; overflow: hidden; }
+    .screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #111; }
+    .poster-screen { z-index: 2; transition: opacity 0.7s ease, visibility 0.7s ease; }
+    .poster-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .poster { width: 100%; height: 100%; object-fit: contain; background: #f7f3ea; }
+    .overlay { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 24px 56px; background: linear-gradient(to top, rgba(0,0,0,0.58), rgba(0,0,0,0.05) 45%, transparent 70%); }
+    .start-button { border: 0; border-radius: 999px; padding: 18px 44px; background: #c8103e; color: white; font-size: clamp(1.2rem, 3vw, 2rem); font-weight: 700; letter-spacing: 0.04em; cursor: pointer; box-shadow: 0 14px 34px rgba(0,0,0,0.35); transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; }
+    .start-button:hover, .start-button:focus-visible { transform: translateY(-2px) scale(1.02); background: #a80d34; box-shadow: 0 18px 42px rgba(0,0,0,0.45); outline: none; }
+    .video-screen { z-index: 1; background: #000; }
+    video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+    .replay { position: fixed; right: 18px; bottom: 18px; z-index: 3; border: 1px solid rgba(255,255,255,0.45); border-radius: 999px; padding: 10px 18px; background: rgba(0,0,0,0.55); color: #fff; font-size: 0.95rem; cursor: pointer; display: none; backdrop-filter: blur(6px); }
+    .replay.show { display: block; }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="posterScreen" class="screen poster-screen" aria-label="Αρχική αφίσα PIERCE VOICES">
+      <img class="poster" src="poster.png" alt="PIERCE VOICES - Εκδρομή στη Ρουμανία 18–22 Απριλίου 2026" />
+      <div class="overlay">
+        <button id="startButton" class="start-button" type="button">Έναρξη</button>
+      </div>
+    </section>
+
+    <section class="screen video-screen" aria-label="Βίντεο εκδρομής στη Ρουμανία">
+      <video id="tripVideo" src="video.mp4" controls playsinline preload="auto"></video>
+    </section>
+
+    <button id="replayButton" class="replay" type="button">Πίσω στην αφίσα</button>
+  </main>
+
+  <script>
+    const posterScreen = document.getElementById('posterScreen');
+    const startButton = document.getElementById('startButton');
+    const replayButton = document.getElementById('replayButton');
+    const tripVideo = document.getElementById('tripVideo');
+
+    async function startVideo() {
+      posterScreen.classList.add('hidden');
+      replayButton.classList.add('show');
+      tripVideo.currentTime = 0;
+      try { await tripVideo.play(); } catch (error) { tripVideo.controls = true; }
+    }
+
+    function showPoster() {
+      tripVideo.pause();
+      tripVideo.currentTime = 0;
+      posterScreen.classList.remove('hidden');
+      replayButton.classList.remove('show');
+    }
+
+    startButton.addEventListener('click', startVideo);
+    replayButton.addEventListener('click', showPoster);
+    tripVideo.addEventListener('ended', () => replayButton.classList.add('show'));
+  </script>
+</body>
+</html>
